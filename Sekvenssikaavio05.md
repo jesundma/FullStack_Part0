@@ -1,34 +1,42 @@
-# Uuden muistiinpanon luominen SPA-sovelluksessa
+# SPA-sovelluksen avaaminen
 
-Kaavio kuvaa tilannetta, jossa käyttäjä kirjoittaa uuden muistiinpanon sivulla https://studies.cs.helsinki.fi/exampleapp/spa ja painaa Tallenna-painiketta.
+Kaavio kuvaa, mitä tapahtuu, kun käyttäjä menee osoitteeseen https://studies.cs.helsinki.fi/exampleapp/spa.
 
 ```mermaid
 sequenceDiagram
     participant selain
     participant palvelin
 
-    Note right of selain: Käyttäjä kirjoittaa muistiinpanon ja painaa Tallenna-painiketta
-    Note right of selain: JavaScript estää lomakkeen tavallisen lähetyksen
-    Note right of selain: JavaScript lisää uuden muistiinpanon näkymään ilman sivun uudelleenlatausta
-
-    selain->>palvelin: POST https://studies.cs.helsinki.fi/exampleapp/new_note_spa (JSON-tiedot)
+    selain->>palvelin: GET https://studies.cs.helsinki.fi/exampleapp/spa
     activate palvelin
-    Note right of palvelin: Palvelin tallentaa uuden muistiinpanon
-    palvelin-->>selain: HTTP 201 Created (muistiinpano luotu)
+    palvelin-->>selain: HTML-dokumentti
     deactivate palvelin
 
-    Note right of selain: Selain pysyy samalla sivulla eikä lataa sitä uudelleen
+    selain->>palvelin: GET https://studies.cs.helsinki.fi/exampleapp/main.css
+    activate palvelin
+    palvelin-->>selain: CSS-tyylitiedosto
+    deactivate palvelin
+
+    selain->>palvelin: GET https://studies.cs.helsinki.fi/exampleapp/spa.js
+    activate palvelin
+    palvelin-->>selain: JavaScript-tiedosto
+    deactivate palvelin
+
+    Note right of selain: Selain suorittaa SPA:n JavaScript-koodin
+
+    selain->>palvelin: GET https://studies.cs.helsinki.fi/exampleapp/data.json
+    activate palvelin
+    palvelin-->>selain: JSON-muotoiset muistiinpanot
+    deactivate palvelin
+
+    Note right of selain: JavaScript näyttää muistiinpanot sivulla
 ```
 
 ## Tapahtumien kulku
 
-1. Käyttäjä kirjoittaa muistiinpanon ja painaa Tallenna-painiketta.
-2. JavaScript käsittelee lomakkeen lähetyksen ja estää tavallisen sivun uudelleenlatauksen.
-3. JavaScript lisää muistiinpanon sivulla näkyvään luetteloon.
-4. Selain lähettää muistiinpanon palvelimelle JSON-muodossa POST-pyynnöllä.
-5. Palvelin tallentaa muistiinpanon ja vastaa tilakoodilla HTTP 201 Created.
-6. Selain pysyy samalla sivulla. HTML-sivua, tyylitiedostoa tai JavaScript-tiedostoa ei haeta uudelleen.
-
-**Ero perinteiseen `/notes`-versioon:** SPA-versiossa muistiinpano lisätään näkyviin JavaScriptillä ilman uudelleenohjausta tai koko sivun lataamista uudelleen.
-
-Mermaid-komennot, HTTP-menetelmät, tilakoodit ja verkko-osoitteet on säilytetty teknisesti oikeassa muodossa.
+1. Selain pyytää palvelimelta SPA-sivun osoitteesta `/exampleapp/spa`.
+2. Palvelin palauttaa HTML-dokumentin.
+3. Selain hakee sivun tarvitsemat CSS- ja JavaScript-tiedostot.
+4. Selain suorittaa SPA:n JavaScript-koodin, joka hakee muistiinpanot osoitteesta `/exampleapp/data.json`.
+5. Palvelin palauttaa muistiinpanot JSON-muodossa.
+6. JavaScript näyttää muistiinpanot sivulla ilman, että niitä haetaan HTML-dokumentin mukana.
